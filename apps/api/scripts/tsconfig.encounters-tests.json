@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "target": "ES2022",
+    "moduleResolution": "node",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "esModuleInterop": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "rootDir": "..",
+    "outDir": "../.encounters-test",
+    "noEmit": false
+  },
+  "files": [
+    "../src/modules/encounters/encounters.service.ts",
+    "../src/modules/encounters/encounters.controller.ts",
+    "../src/modules/appointments/appointments.service.ts",
+    "../src/modules/auth/guards/permissions.guard.ts"
+  ]
+}

@@ -1,0 +1,13 @@
+import { build } from 'esbuild';
+import { JSDOM } from 'jsdom';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const output=path.join(root,'.encounters-test/ui.cjs');
+await build({entryPoints:[path.join(root,'scripts/encounters-ui.tsx')],outfile:output,bundle:true,platform:'node',format:'cjs',packages:'external',loader:{'.css':'empty'},define:{'import.meta.env.VITE_API_BASE_URL':JSON.stringify('http://localhost:3000/api/v1')},jsx:'automatic'});
+const dom=new JSDOM('<!doctype html><html><body></body></html>',{url:'http://localhost:5173'});
+for(const key of ['window','document','HTMLElement','HTMLInputElement','HTMLSelectElement','MutationObserver','Node','Event','MouseEvent'])globalThis[key]=dom.window[key];
+Object.defineProperty(globalThis,'navigator',{value:dom.window.navigator,configurable:true});
+globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+createRequire(import.meta.url)(output);

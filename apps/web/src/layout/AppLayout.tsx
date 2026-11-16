@@ -27,6 +27,9 @@ export function AppLayout() {
 
         <nav className="sidebar-nav">
           <NavLink to="/">Dashboard</NavLink>
+          {permissions.includes('availability.read') && <NavLink to="/administration/availability">Practitioner availability</NavLink>}
+          {permissions.includes('encounters.read') && <NavLink to="/encounters">Encounters</NavLink>}
+          {permissions.includes('appointments.read') && <NavLink to="/appointments">Appointments</NavLink>}
           {permissions.includes('patients.read') && <NavLink to="/patients">Patients</NavLink>}
 
           {canViewFacilities && (

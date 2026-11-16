@@ -1,0 +1,26 @@
+import { apiJson } from '../api/api-client';
+export type Status = 'SCHEDULED'|'CONFIRMED'|'CHECKED_IN'|'IN_PROGRESS'|'COMPLETED'|'CANCELLED'|'NO_SHOW';
+export type VisitType = 'CONSULTATION'|'FOLLOW_UP'|'PROCEDURE'|'OTHER';
+export type PatientOption = {id: string; firstName: string; lastName: string; medicalRecordNumber: string};
+export type FacilityOption = {id: string; name: string; status: string; timezone: string};
+export type PractitionerOption = {id: string; consultationDurationMinutes: number; membership: {user: {firstName: string; lastName: string}}};
+export type Resources = {rooms: {id: string; name: string}[]; practitioners: PractitionerOption[]};
+export type Appointment = {
+  encounter?: {id:string;number:string;status:string}|null;
+  id: string; number: string; facilityId: string; patientId: string; practitionerId: string; roomId: string|null;
+  startsAt: string; endsAt: string; type: VisitType; status: Status; reason: string|null; version: number; checkedInAt: string|null;
+  patient: PatientOption; facility: {id: string; name: string; timezone: string}; room: {id: string; name: string}|null;
+  practitioner: {id: string; membership: {user: {firstName: string; lastName: string}}};
+  events?: {id: string; action: string; actorName: string; createdAt: string; note: string|null; snapshot: {status: Status; startsAt: string; endsAt: string; version: number; facilityId: string; practitionerId: string; roomId: string|null; type: VisitType; reason: string|null}}[];
+};
+export type Page<T> = {data: T[]; meta: {page: number; total: number; totalPages: number}};
+export const statuses: Status[] = ['SCHEDULED','CONFIRMED','CHECKED_IN','IN_PROGRESS','COMPLETED','CANCELLED','NO_SHOW'];
+export const nextStatuses: Record<Status,Status[]> = {SCHEDULED: ['CONFIRMED','CHECKED_IN','CANCELLED','NO_SHOW'], CONFIRMED: ['CHECKED_IN','CANCELLED','NO_SHOW'], CHECKED_IN: ['IN_PROGRESS','CANCELLED'], IN_PROGRESS: ['COMPLETED'], COMPLETED: [], CANCELLED: [], NO_SHOW: []};
+export const label = (v: string) => v.toLowerCase().replaceAll('_',' ');
+export const person = (p: {firstName: string; lastName: string}) => `${p.firstName} ${p.lastName}`;
+export const localInput = (value: Date|string) => {const d = new Date(value); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
+export const localDay = () => localInput(new Date()).slice(0,10);
+export const clock = (v: string) => new Date(v).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+export const stamp = (v: string) => new Date(v).toLocaleString();
+export const pathFor = (org: string) => `/organizations/${org}/appointments`;
+export const read = <T>(path: string, signal?: AbortSignal) => apiJson<T>(path,{signal});

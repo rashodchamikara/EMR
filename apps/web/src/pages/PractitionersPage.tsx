@@ -1524,6 +1524,7 @@ function PractitionersContent() {
                         </td>
 
                         <td>
+                          {auth.user?.permissions.includes('availability.read') && <Link to={`/administration/availability?practitionerId=${practitioner.id}`}>Availability</Link>}
                           {canUpdatePractitioner ? (
                             <button
                               type="button"

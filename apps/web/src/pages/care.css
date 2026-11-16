@@ -1,0 +1,167 @@
+.care-section,
+.care-history {
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 18px;
+  margin: 18px 0;
+  background: #fff;
+  color: #172b3a;
+}
+.care-section header,
+.care-history header,
+.care-order header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.care-section h3,
+.care-history h3 {
+  margin: 0 0 10px;
+}
+.care-section h4 {
+  margin: 24px 0 12px;
+}
+.care-section label,
+.care-history label,
+.care-voice label {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  font-weight: 500;
+}
+.care-section input:not([type="checkbox"]),
+.care-section select,
+.care-section textarea,
+.care-history input:not([type="checkbox"]),
+.care-history select,
+.care-history textarea,
+.care-voice textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  font: inherit;
+}
+.care-section button,
+.care-history button,
+.care-voice button {
+  margin: 4px 8px 4px 0;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.care-section button:disabled,
+.care-history button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.care-section fieldset,
+.care-history fieldset {
+  border: 0;
+  padding: 0;
+}
+.care-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+.care-order {
+  border: 1px solid #d5dfe5;
+  border-left: 4px solid #187e85;
+  padding: 14px;
+  border-radius: 8px;
+  margin: 14px 0;
+}
+.care-editor,
+.care-review {
+  padding: 20px;
+  border: 2px solid #187e85;
+  border-radius: 10px;
+  margin: 20px 0;
+  background: #f6fbfb;
+}
+.care-allergies {
+  padding: 14px;
+  background: #f1f5f9;
+  border-radius: 8px;
+}
+.care-allergy-alert {
+  background: #fff0eb;
+  border-left: 4px solid #c74427;
+}
+.care-history details {
+  margin: 12px 0;
+}
+.care-previous {
+  padding: 12px;
+  border: 1px solid #d5dfe5;
+  border-radius: 8px;
+}
+.care-section summary,
+.care-history summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.care-section pre,
+.care-history pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+}
+.care-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.care-lookup {
+  padding: 12px;
+  background: #eff6ff;
+  border-radius: 8px;
+}
+.care-lookup article {
+  border-top: 1px solid #bfd5e3;
+  padding: 12px 0;
+}
+.care-voice {
+  padding: 8px 0;
+}
+.care-voice small,
+.care-lookup small {
+  display: block;
+  color: #455b69;
+  font-size: 0.85rem;
+}
+.care-section [role="alert"],
+.care-history [role="alert"],
+.care-voice [role="alert"] {
+  color: #a02020;
+}
+.care-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.clinical-panel > fieldset > h3 {
+  padding-top: 20px;
+  border-top: 1px solid #d5dfe5;
+}
+.clinical-panel .clinical-diagnosis {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.clinical-panel .clinical-diagnosis .care-voice {
+  grid-column: 1/-1;
+}
+@media (max-width: 640px) {
+  .care-section,
+  .care-history {
+    padding: 12px;
+  }
+  .care-fields {
+    grid-template-columns: 1fr;
+  }
+  .care-order header {
+    display: block;
+  }
+}

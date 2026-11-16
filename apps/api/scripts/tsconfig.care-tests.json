@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "target": "ES2022",
+    "moduleResolution": "node",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "esModuleInterop": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "rootDir": "..",
+    "outDir": "../.care-test",
+    "noEmit": false
+  },
+  "files": [
+    "../src/modules/care/care.controller.ts",
+    "../src/modules/clinical/clinical.controller.ts"
+  ]
+}

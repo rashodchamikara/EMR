@@ -1,3 +1,4 @@
+import { AvailabilityPage } from './pages/AvailabilityPage';
 import {
   BrowserRouter,
   Navigate,
@@ -5,6 +6,8 @@ import {
   Routes,
 } from 'react-router';
 import './App.css';
+import { EncountersPage } from './pages/EncountersPage';
+import { AppointmentsPage } from './pages/AppointmentsPage';
 import { PatientsPage } from './pages/PatientsPage';
 import { AuthProvider } from './auth/AuthContext';
 import { ProtectedRoute } from './auth/ProtectedRoute';
@@ -29,6 +32,9 @@ function App() {
 
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
+              <Route path="encounters" element={<EncountersPage />} />
+              <Route path="administration/availability" element={<AvailabilityPage />} />
+              <Route path="appointments" element={<AppointmentsPage />} />
               <Route path="patients" element={<PatientsPage />} />
               <Route
                 index

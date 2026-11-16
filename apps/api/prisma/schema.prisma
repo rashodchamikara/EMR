@@ -9,6 +9,11 @@ datasource db {
 }
 
 model Organization {
+  availabilityCalendars AvailabilityCalendar[]
+  encounterSequence EncounterNumberSequence?
+  encounters Encounter[]
+  appointmentSequence AppointmentNumberSequence?
+  appointments Appointment[]
   id                       String                    @id @default(uuid()) @db.Char(36)
   code                     String                    @unique @db.VarChar(30)
   name                     String                    @db.VarChar(150)
@@ -204,6 +209,9 @@ model SecurityEvent {
 }
 
 model Facility {
+  availabilityCalendars AvailabilityCalendar[]
+  encounters Encounter[]
+  appointments Appointment[]
   id                String                    @id @default(uuid()) @db.Char(36)
   organizationId    String                    @map("organization_id") @db.Char(36)
   code              String                    @db.VarChar(30)
@@ -235,6 +243,7 @@ model Facility {
 }
 
 model Department {
+  encounters Encounter[]
   id             String           @id @default(uuid()) @db.Char(36)
   organizationId String           @map("organization_id") @db.Char(36)
   facilityId     String           @map("facility_id") @db.Char(36)
@@ -256,6 +265,7 @@ model Department {
 }
 
 model Room {
+  appointments Appointment[]
   id             String       @id @default(uuid()) @db.Char(36)
   organizationId String       @map("organization_id") @db.Char(36)
   facilityId     String       @map("facility_id") @db.Char(36)
@@ -304,6 +314,10 @@ model StaffFacilityAssignment {
 }
 
 model Practitioner {
+  availabilityCalendars AvailabilityCalendar[]
+  encounterParticipations EncounterParticipant[]
+  encounters Encounter[]
+  appointments Appointment[]
   id                          String                 @id @default(uuid()) @db.Char(36)
   organizationId              String                 @map("organization_id") @db.Char(36)
   membershipId                String                 @unique @map("membership_id") @db.Char(36)
@@ -327,6 +341,9 @@ model Practitioner {
 }
 
 model Patient {
+  allergyProfile CareAllergyProfile?
+  encounters Encounter[]
+  appointments Appointment[]
   id             String @id @default(uuid()) @db.Char(36)
   organizationId String @map("organization_id") @db.Char(36)
 
@@ -553,4 +570,314 @@ enum PatientStatus {
   ACTIVE
   INACTIVE
   DECEASED
+}
+
+
+model AppointmentNumberSequence {
+  organizationId String @id @map("organization_id") @db.Char(36)
+  nextValue Int @default(1) @map("next_value")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  @@map("appointment_number_sequences")
+}
+
+model Appointment {
+  encounter Encounter?
+  id String @id @default(uuid()) @db.Char(36)
+  organizationId String @map("organization_id") @db.Char(36)
+  facilityId String @map("facility_id") @db.Char(36)
+  patientId String @map("patient_id") @db.Char(36)
+  practitionerId String @map("practitioner_id") @db.Char(36)
+  roomId String? @map("room_id") @db.Char(36)
+  number String @db.VarChar(40)
+  requestId String @map("request_id") @db.Char(36)
+  requestHash String @map("request_hash") @db.Char(64)
+  startsAt DateTime @map("starts_at") @db.DateTime(3)
+  endsAt DateTime @map("ends_at") @db.DateTime(3)
+  type AppointmentType @default(CONSULTATION)
+  status AppointmentStatus @default(SCHEDULED)
+  reason String? @db.VarChar(500)
+  checkedInAt DateTime? @map("checked_in_at") @db.DateTime(3)
+  version Int @default(1)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  facility Facility @relation(fields: [facilityId], references: [id], onDelete: Restrict)
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  practitioner Practitioner @relation(fields: [practitionerId], references: [id], onDelete: Restrict)
+  room Room? @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  events AppointmentEvent[]
+  @@unique([organizationId, number])
+  @@unique([organizationId, requestId])
+  @@index([organizationId, facilityId, startsAt])
+  @@index([organizationId, practitionerId, startsAt])
+  @@index([organizationId, patientId, startsAt])
+  @@index([organizationId, roomId, startsAt])
+  @@index([organizationId, status, checkedInAt])
+  @@map("appointments")
+}
+
+model AppointmentEvent {
+  id String @id @default(uuid()) @db.Char(36)
+  appointmentId String @map("appointment_id") @db.Char(36)
+  actorUserId String @map("actor_user_id") @db.Char(36)
+  actorName String @map("actor_name") @db.VarChar(201)
+  action String @db.VarChar(40)
+  snapshot Json
+  note String? @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at")
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+  @@index([appointmentId, createdAt])
+  @@map("appointment_events")
+}
+
+enum AppointmentType {
+  CONSULTATION
+  FOLLOW_UP
+  PROCEDURE
+  OTHER
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  CHECKED_IN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+model EncounterNumberSequence {
+  organizationId String @id @map("organization_id") @db.Char(36)
+  nextValue Int @default(1) @map("next_value")
+  organization Organization @relation(fields:[organizationId], references:[id], onDelete:Restrict)
+  @@map("encounter_number_sequences")
+}
+model Encounter {
+  careOrders CareOrder[]
+  clinicalDocument ClinicalDocument?
+  id String @id @default(uuid()) @db.Char(36)
+  organizationId String @map("organization_id") @db.Char(36)
+  patientId String @map("patient_id") @db.Char(36)
+  facilityId String @map("facility_id") @db.Char(36)
+  practitionerId String @map("practitioner_id") @db.Char(36)
+  departmentId String? @map("department_id") @db.Char(36)
+  appointmentId String? @unique @map("appointment_id") @db.Char(36)
+  number String @db.VarChar(40)
+  requestId String @map("request_id") @db.Char(36)
+  requestHash String @map("request_hash") @db.Char(64)
+  type EncounterType @default(OUTPATIENT)
+  status EncounterStatus @default(OPEN)
+  reason String @db.VarChar(500)
+  version Int @default(1)
+  startedAt DateTime? @map("started_at")
+  endedAt DateTime? @map("ended_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields:[organizationId], references:[id], onDelete:Restrict)
+  patient Patient @relation(fields:[patientId], references:[id], onDelete:Restrict)
+  facility Facility @relation(fields:[facilityId], references:[id], onDelete:Restrict)
+  practitioner Practitioner @relation(fields:[practitionerId], references:[id], onDelete:Restrict)
+  department Department? @relation(fields:[departmentId], references:[id], onDelete:Restrict)
+  appointment Appointment? @relation(fields:[appointmentId], references:[id], onDelete:Restrict)
+  participants EncounterParticipant[]
+  events EncounterEvent[]
+  @@unique([organizationId, number])
+  @@unique([organizationId, requestId])
+  @@index([organizationId, facilityId, createdAt])
+  @@index([organizationId, patientId, createdAt])
+  @@index([organizationId, status, createdAt])
+  @@map("encounters")
+}
+model EncounterParticipant {
+  id String @id @default(uuid()) @db.Char(36)
+  encounterId String @map("encounter_id") @db.Char(36)
+  practitionerId String @map("practitioner_id") @db.Char(36)
+  createdAt DateTime @default(now()) @map("created_at")
+  encounter Encounter @relation(fields:[encounterId], references:[id], onDelete:Restrict)
+  practitioner Practitioner @relation(fields:[practitionerId], references:[id], onDelete:Restrict)
+  @@unique([encounterId, practitionerId])
+  @@map("encounter_participants")
+}
+model EncounterEvent {
+  id String @id @default(uuid()) @db.Char(36)
+  encounterId String @map("encounter_id") @db.Char(36)
+  version Int
+  actorUserId String @map("actor_user_id") @db.Char(36)
+  actorName String @map("actor_name") @db.VarChar(201)
+  action String @db.VarChar(40)
+  snapshot Json
+  note String? @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at")
+  encounter Encounter @relation(fields:[encounterId], references:[id], onDelete:Restrict)
+  @@unique([encounterId, version])
+  @@map("encounter_events")
+}
+enum EncounterType {
+  OUTPATIENT
+  FOLLOW_UP
+  PROCEDURE
+}
+enum EncounterStatus {
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+// One SOAP document per encounter; every mutation appends an immutable revision.
+model ClinicalDocument {
+  id String @id @default(uuid()) @db.Char(36)
+  encounterId String @unique @map("encounter_id") @db.Char(36)
+  status ClinicalDocumentStatus @default(DRAFT)
+  version Int @default(1)
+  subjective String @db.Text
+  objective String @db.Text
+  assessment String @db.Text
+  plan String @db.Text
+  diagnoses Json
+  signedByUserId String? @map("signed_by_user_id") @db.Char(36)
+  signedByName String? @map("signed_by_name") @db.VarChar(201)
+  signedAt DateTime? @map("signed_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  encounter Encounter @relation(fields:[encounterId], references:[id], onDelete:Restrict)
+  revisions ClinicalRevision[]
+  @@map("clinical_documents")
+}
+model ClinicalRevision {
+  id String @id @default(uuid()) @db.Char(36)
+  documentId String @map("document_id") @db.Char(36)
+  version Int
+  action String @db.VarChar(30)
+  actorUserId String @map("actor_user_id") @db.Char(36)
+  actorName String @map("actor_name") @db.VarChar(201)
+  reason String? @db.VarChar(500)
+  snapshot Json
+  createdAt DateTime @default(now()) @map("created_at")
+  document ClinicalDocument @relation(fields:[documentId],references:[id],onDelete:Restrict)
+  @@unique([documentId,version])
+  @@map("clinical_revisions")
+}
+enum ClinicalDocumentStatus {
+  DRAFT
+  SIGNED
+  AMENDED
+  ENTERED_IN_ERROR
+}
+
+model AvailabilityCalendar {
+  id String @id @default(uuid()) @db.Char(36)
+  organizationId String @map("organization_id") @db.Char(36)
+  practitionerId String @map("practitioner_id") @db.Char(36)
+  facilityId String @map("facility_id") @db.Char(36)
+  version Int @default(0)
+  organization Organization @relation(fields:[organizationId], references:[id], onDelete:Restrict)
+  practitioner Practitioner @relation(fields:[practitionerId], references:[id], onDelete:Restrict)
+  facility Facility @relation(fields:[facilityId], references:[id], onDelete:Restrict)
+  entries AvailabilityEntry[]
+  events AvailabilityEvent[]
+  @@unique([organizationId, practitionerId, facilityId])
+  @@map("availability_calendars")
+}
+model AvailabilityEntry {
+  id String @id @default(uuid()) @db.Char(36)
+  calendarId String @map("calendar_id") @db.Char(36)
+  kind AvailabilityKind
+  startsAt DateTime @map("starts_at")
+  endsAt DateTime @map("ends_at")
+  note String @default("") @db.VarChar(200)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  calendar AvailabilityCalendar @relation(fields:[calendarId], references:[id], onDelete:Restrict)
+  @@index([calendarId, deletedAt, startsAt, endsAt])
+  @@map("availability_entries")
+}
+model AvailabilityEvent {
+  id String @id @default(uuid()) @db.Char(36)
+  calendarId String @map("calendar_id") @db.Char(36)
+  version Int
+  actorUserId String @map("actor_user_id") @db.Char(36)
+  actorName String @map("actor_name") @db.VarChar(201)
+  action String @db.VarChar(20)
+  snapshot Json
+  createdAt DateTime @default(now()) @map("created_at")
+  calendar AvailabilityCalendar @relation(fields:[calendarId], references:[id], onDelete:Restrict)
+  @@unique([calendarId, version])
+  @@map("availability_events")
+}
+enum AvailabilityKind {
+  AVAILABLE
+  UNAVAILABLE
+}
+
+// Encounter workspace: orders and report bytes are transactionally stored together.
+model CareOrder {
+ id String @id @default(uuid()) @db.Char(36)
+ encounterId String @map("encounter_id") @db.Char(36)
+ encounter Encounter @relation(fields:[encounterId],references:[id],onDelete:Restrict)
+ kind String @db.VarChar(20)
+ status String @default("DRAFT") @db.VarChar(20)
+ version Int @default(1)
+ requestId String @unique @map("request_id") @db.Char(36)
+ content Json
+ createdAt DateTime @default(now()) @map("created_at")
+ updatedAt DateTime @updatedAt @map("updated_at")
+ reports CareReport[]
+ events CareOrderEvent[]
+ @@index([encounterId,createdAt])
+ @@map("care_orders")
+}
+model CareOrderEvent {
+ id String @id @default(uuid()) @db.Char(36)
+ orderId String @map("order_id") @db.Char(36)
+ order CareOrder @relation(fields:[orderId],references:[id],onDelete:Restrict)
+ version Int
+ action String @db.VarChar(40)
+ actorUserId String @map("actor_user_id") @db.Char(36)
+ actorName String @map("actor_name") @db.VarChar(201)
+ snapshot Json
+ createdAt DateTime @default(now()) @map("created_at")
+ @@unique([orderId,version])
+ @@map("care_order_events")
+}
+model CareReport {
+ id String @id @default(uuid()) @db.Char(36)
+ orderId String @map("order_id") @db.Char(36)
+ order CareOrder @relation(fields:[orderId],references:[id],onDelete:Restrict)
+ requestId String @unique @map("request_id") @db.Char(36)
+ name String @db.VarChar(180)
+ mime String @db.VarChar(40)
+ bytes Bytes @db.MediumBlob
+ sha256 String @db.Char(64)
+ size Int
+ status String @default("AVAILABLE") @db.VarChar(20)
+ uploadedBy String @map("uploaded_by") @db.VarChar(201)
+ createdAt DateTime @default(now()) @map("created_at")
+ @@index([orderId,createdAt])
+ @@map("care_reports")
+}
+model CareAllergyProfile {
+ id String @id @default(uuid()) @db.Char(36)
+ patientId String @unique @map("patient_id") @db.Char(36)
+ patient Patient @relation(fields:[patientId],references:[id],onDelete:Restrict)
+ status String @default("UNKNOWN") @db.VarChar(20)
+ entries Json
+ version Int @default(1)
+ updatedAt DateTime @updatedAt @map("updated_at")
+ events CareAllergyEvent[]
+ @@map("care_allergy_profiles")
+}
+model CareAllergyEvent {
+ id String @id @default(uuid()) @db.Char(36)
+ profileId String @map("profile_id") @db.Char(36)
+ profile CareAllergyProfile @relation(fields:[profileId],references:[id],onDelete:Restrict)
+ version Int
+ actorUserId String @map("actor_user_id") @db.Char(36)
+ actorName String @map("actor_name") @db.VarChar(201)
+ snapshot Json
+ createdAt DateTime @default(now()) @map("created_at")
+ @@unique([profileId,version])
+ @@map("care_allergy_events")
 }

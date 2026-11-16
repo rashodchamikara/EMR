@@ -1,0 +1,11 @@
+import type { PatientOption, Page } from './appointments-api';
+export type { PatientOption, Page };
+export type Practitioner={id:string;membership:{user:{firstName:string;lastName:string}}};
+export type EncounterStatus='OPEN'|'IN_PROGRESS'|'COMPLETED'|'CANCELLED';
+export type EncounterType='OUTPATIENT'|'FOLLOW_UP'|'PROCEDURE';
+export type Facility={id:string;name:string;status:string};
+export type Resources={departments:{id:string;name:string}[];practitioners:Practitioner[]};
+export type AppointmentContext={id:string;number:string;status:string;startsAt:string;facilityId:string;patientId:string;practitionerId:string;reason:string|null;patient:PatientOption;practitioner:Practitioner;encounter?:{id:string}|null};
+export type Encounter={id:string;number:string;version:number;status:EncounterStatus;type:EncounterType;reason:string;facilityId:string;patientId:string;practitionerId:string;departmentId:string|null;appointmentId:string|null;createdAt:string;startedAt:string|null;endedAt:string|null;patient:PatientOption;facility:{id:string;name:string};practitioner:Practitioner;department:{id:string;name:string}|null;appointment:{id:string;number:string;status:string;startsAt:string}|null;participants:{practitionerId:string;practitioner:Practitioner}[];events?:{id:string;version:number;actorName:string;action:string;note:string|null;createdAt:string;snapshot:{status:EncounterStatus;type:EncounterType;reason:string;departmentName:string|null;leadName:string;participants:{id:string;name:string}[];startedAt:string|null;endedAt:string|null}}[]};
+export const encounterPath=(org:string)=>`/organizations/${org}/encounters`;
+export const encounterStatuses:EncounterStatus[]=['OPEN','IN_PROGRESS','COMPLETED','CANCELLED'];

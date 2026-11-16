@@ -1,0 +1,34 @@
+.appointments { max-width: 1400px; color: #173342; }
+.appointments .ap-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.appointments h1 { margin-bottom:8px; }
+.appointments h2 { margin-top:0; }
+.appointments p { line-height:1.5; }
+.appointments .ap-toolbar { display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin:16px 0; }
+.appointments label { display:flex; flex-direction:column; gap:6px; font-weight:600; }
+.appointments input,.appointments select,.appointments textarea { font:inherit; border:1px solid #a9bbc6; border-radius:6px; padding:10px; background:#fff; color:#173342; min-width:0; }
+.appointments textarea { min-height:75px; width:100%; box-sizing:border-box; }
+.appointments button { font:inherit; border:1px solid #8ca6b5; border-radius:6px; padding:9px 13px; cursor:pointer; background:#f6fafc; color:#173342; }
+.appointments button:hover { background:#e3eff5; }
+.appointments button[aria-pressed=true] { background:#174e62; color:white; }
+.appointments button:disabled { opacity:.5; cursor:not-allowed; }
+.appointments button:focus-visible,.appointments input:focus-visible,.appointments select:focus-visible { outline:3px solid #208ab3; outline-offset:2px; }
+.appointments .ap-toolbar form { display:flex; align-items:end; gap:8px; flex-wrap:wrap; }
+.appointments .ap-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.appointments .ap-panel { border:1px solid #b6cad5; background:white; border-radius:10px; padding:24px; margin-top:24px; box-shadow:0 4px 20px #1733420a; }
+.appointments fieldset { border:0; padding:0; margin:0; min-width:0; }
+.appointments .ap-patient { border-block:1px solid #d8e3e9; padding:16px 0; margin:20px 0; }
+.appointments .ap-patient label { margin:12px 0; }
+.appointments .ap-patient ul { list-style:none; padding:0; display:flex; gap:8px; flex-wrap:wrap; }
+.appointments .ap-table-wrap { overflow-x:auto; }
+.appointments table { border-collapse:collapse; width:100%; background:white; }
+.appointments th,.appointments td { padding:14px 12px; border-bottom:1px solid #dce5ea; text-align:left; vertical-align:top; }
+.appointments th { background:#edf4f7; }
+.appointments small { display:block; margin-top:5px; color:#526b78; }
+.appointments .ap-badge { display:inline-block; white-space:nowrap; border-radius:20px; padding:4px 10px; background:#e6edf2; font-size:.85rem; text-transform:capitalize; }
+.appointments .ap-checked_in,.appointments .ap-in_progress { background:#d6f0e9; color:#145a47; }
+.appointments .ap-cancelled,.appointments .ap-no_show { background:#f7e5e4; color:#852d2a; }
+.appointments .ap-error { background:#fff0ee; color:#8d2520; padding:12px; border-left:4px solid #bc4037; }
+.appointments .ap-success { background:#e2f3e9; color:#175535; padding:12px; }
+.appointments .ap-history li { margin:16px 0; padding:8px; border-bottom:1px solid #e0e8ec; }
+.appointments .ap-history p { margin:5px 0; overflow-wrap:anywhere; }
+@media(max-width:800px){.appointments .ap-grid{grid-template-columns:1fr}.appointments .ap-panel{padding:16px}}
