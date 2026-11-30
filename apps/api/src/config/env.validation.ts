@@ -3,6 +3,7 @@ export const envValidationSchema = Joi.object({
   NODE_ENV: Joi.string()
     .valid('development', 'test', 'production')
     .default('development'),
+  CLINICAL_ALLOW_ADMIN_TEST_SIGNING: Joi.boolean().truthy('true').falsy('false').default(false),
   APP_NAME: Joi.string().min(2).default('EMR API'),
   APP_VERSION: Joi.string().default('0.1.0'),
   PORT: Joi.number().port().default(3000),

@@ -9,29 +9,30 @@ datasource db {
 }
 
 model Organization {
-  availabilityCalendars AvailabilityCalendar[]
-  encounterSequence EncounterNumberSequence?
-  encounters Encounter[]
-  appointmentSequence AppointmentNumberSequence?
-  appointments Appointment[]
-  id                       String                    @id @default(uuid()) @db.Char(36)
-  code                     String                    @unique @db.VarChar(30)
-  name                     String                    @db.VarChar(150)
-  legalName                String?                   @map("legal_name") @db.VarChar(200)
-  type                     OrganizationType          @default(CLINIC)
-  status                   OrganizationStatus        @default(ACTIVE)
-  timezone                 String                    @default("Asia/Colombo") @db.VarChar(50)
-  locale                   String                    @default("en-LK") @db.VarChar(20)
-  phone                    String?                   @db.VarChar(30)
-  email                    String?                   @db.VarChar(254)
-  addressLine1             String?                   @map("address_line_1") @db.VarChar(200)
-  addressLine2             String?                   @map("address_line_2") @db.VarChar(200)
-  city                     String?                   @db.VarChar(100)
-  stateProvince            String?                   @map("state_province") @db.VarChar(100)
-  postalCode               String?                   @map("postal_code") @db.VarChar(20)
-  countryCode              String                    @default("LK") @map("country_code") @db.Char(2)
-  createdAt                DateTime                  @default(now()) @map("created_at")
-  updatedAt                DateTime                  @updatedAt @map("updated_at")
+  pharmacyProducts PharmacyProduct[]
+  availabilityCalendars    AvailabilityCalendar[]
+  encounterSequence        EncounterNumberSequence?
+  encounters               Encounter[]
+  appointmentSequence      AppointmentNumberSequence?
+  appointments             Appointment[]
+  id                       String                     @id @default(uuid()) @db.Char(36)
+  code                     String                     @unique @db.VarChar(30)
+  name                     String                     @db.VarChar(150)
+  legalName                String?                    @map("legal_name") @db.VarChar(200)
+  type                     OrganizationType           @default(CLINIC)
+  status                   OrganizationStatus         @default(ACTIVE)
+  timezone                 String                     @default("Asia/Colombo") @db.VarChar(50)
+  locale                   String                     @default("en-LK") @db.VarChar(20)
+  phone                    String?                    @db.VarChar(30)
+  email                    String?                    @db.VarChar(254)
+  addressLine1             String?                    @map("address_line_1") @db.VarChar(200)
+  addressLine2             String?                    @map("address_line_2") @db.VarChar(200)
+  city                     String?                    @db.VarChar(100)
+  stateProvince            String?                    @map("state_province") @db.VarChar(100)
+  postalCode               String?                    @map("postal_code") @db.VarChar(20)
+  countryCode              String                     @default("LK") @map("country_code") @db.Char(2)
+  createdAt                DateTime                   @default(now()) @map("created_at")
+  updatedAt                DateTime                   @updatedAt @map("updated_at")
   patients                 Patient[]
   patientFacilities        PatientFacility[]
   patientEmergencyContacts PatientEmergencyContact[]
@@ -42,7 +43,7 @@ model Organization {
   practitioners            Practitioner[]
   rooms                    Room[]
   staffFacilityAssignments StaffFacilityAssignment[]
-  activeSessions           UserSession[]             @relation("ActiveSessionOrganization")
+  activeSessions           UserSession[]              @relation("ActiveSessionOrganization")
 
   @@index([name])
   @@index([status])
@@ -209,32 +210,33 @@ model SecurityEvent {
 }
 
 model Facility {
+  pharmacyInventories PharmacyInventory[]
   availabilityCalendars AvailabilityCalendar[]
-  encounters Encounter[]
-  appointments Appointment[]
-  id                String                    @id @default(uuid()) @db.Char(36)
-  organizationId    String                    @map("organization_id") @db.Char(36)
-  code              String                    @db.VarChar(30)
-  name              String                    @db.VarChar(150)
-  legalName         String?                   @map("legal_name") @db.VarChar(200)
-  type              FacilityType              @default(CLINIC)
-  status            FacilityStatus            @default(ACTIVE)
-  timezone          String                    @default("Asia/Colombo") @db.VarChar(50)
-  phone             String?                   @db.VarChar(30)
-  email             String?                   @db.VarChar(254)
-  addressLine1      String?                   @map("address_line_1") @db.VarChar(200)
-  addressLine2      String?                   @map("address_line_2") @db.VarChar(200)
-  city              String?                   @db.VarChar(100)
-  stateProvince     String?                   @map("state_province") @db.VarChar(100)
-  postalCode        String?                   @map("postal_code") @db.VarChar(20)
-  countryCode       String                    @default("LK") @map("country_code") @db.Char(2)
-  createdAt         DateTime                  @default(now()) @map("created_at")
-  updatedAt         DateTime                  @updatedAt @map("updated_at")
-  patientFacilities PatientFacility[]
-  departments       Department[]
-  organization      Organization              @relation(fields: [organizationId], references: [id])
-  rooms             Room[]
-  staffAssignments  StaffFacilityAssignment[]
+  encounters            Encounter[]
+  appointments          Appointment[]
+  id                    String                    @id @default(uuid()) @db.Char(36)
+  organizationId        String                    @map("organization_id") @db.Char(36)
+  code                  String                    @db.VarChar(30)
+  name                  String                    @db.VarChar(150)
+  legalName             String?                   @map("legal_name") @db.VarChar(200)
+  type                  FacilityType              @default(CLINIC)
+  status                FacilityStatus            @default(ACTIVE)
+  timezone              String                    @default("Asia/Colombo") @db.VarChar(50)
+  phone                 String?                   @db.VarChar(30)
+  email                 String?                   @db.VarChar(254)
+  addressLine1          String?                   @map("address_line_1") @db.VarChar(200)
+  addressLine2          String?                   @map("address_line_2") @db.VarChar(200)
+  city                  String?                   @db.VarChar(100)
+  stateProvince         String?                   @map("state_province") @db.VarChar(100)
+  postalCode            String?                   @map("postal_code") @db.VarChar(20)
+  countryCode           String                    @default("LK") @map("country_code") @db.Char(2)
+  createdAt             DateTime                  @default(now()) @map("created_at")
+  updatedAt             DateTime                  @updatedAt @map("updated_at")
+  patientFacilities     PatientFacility[]
+  departments           Department[]
+  organization          Organization              @relation(fields: [organizationId], references: [id])
+  rooms                 Room[]
+  staffAssignments      StaffFacilityAssignment[]
 
   @@unique([organizationId, code])
   @@index([organizationId, status])
@@ -243,7 +245,7 @@ model Facility {
 }
 
 model Department {
-  encounters Encounter[]
+  encounters     Encounter[]
   id             String           @id @default(uuid()) @db.Char(36)
   organizationId String           @map("organization_id") @db.Char(36)
   facilityId     String           @map("facility_id") @db.Char(36)
@@ -265,23 +267,23 @@ model Department {
 }
 
 model Room {
-  appointments Appointment[]
-  id             String       @id @default(uuid()) @db.Char(36)
-  organizationId String       @map("organization_id") @db.Char(36)
-  facilityId     String       @map("facility_id") @db.Char(36)
-  departmentId   String?      @map("department_id") @db.Char(36)
-  code           String       @db.VarChar(30)
-  name           String       @db.VarChar(150)
-  type           RoomType     @default(CONSULTATION)
-  status         RoomStatus   @default(ACTIVE)
-  floor          String?      @db.VarChar(50)
-  capacity       Int          @default(1)
-  notes          String?      @db.VarChar(500)
-  createdAt      DateTime     @default(now()) @map("created_at")
-  updatedAt      DateTime     @updatedAt @map("updated_at")
-  department     Department?  @relation(fields: [departmentId], references: [id])
-  facility       Facility     @relation(fields: [facilityId], references: [id])
-  organization   Organization @relation(fields: [organizationId], references: [id])
+  appointments   Appointment[]
+  id             String        @id @default(uuid()) @db.Char(36)
+  organizationId String        @map("organization_id") @db.Char(36)
+  facilityId     String        @map("facility_id") @db.Char(36)
+  departmentId   String?       @map("department_id") @db.Char(36)
+  code           String        @db.VarChar(30)
+  name           String        @db.VarChar(150)
+  type           RoomType      @default(CONSULTATION)
+  status         RoomStatus    @default(ACTIVE)
+  floor          String?       @db.VarChar(50)
+  capacity       Int           @default(1)
+  notes          String?       @db.VarChar(500)
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  department     Department?   @relation(fields: [departmentId], references: [id])
+  facility       Facility      @relation(fields: [facilityId], references: [id])
+  organization   Organization  @relation(fields: [organizationId], references: [id])
 
   @@unique([facilityId, code])
   @@index([organizationId, status])
@@ -314,10 +316,10 @@ model StaffFacilityAssignment {
 }
 
 model Practitioner {
-  availabilityCalendars AvailabilityCalendar[]
-  encounterParticipations EncounterParticipant[]
-  encounters Encounter[]
-  appointments Appointment[]
+  availabilityCalendars       AvailabilityCalendar[]
+  encounterParticipations     EncounterParticipant[]
+  encounters                  Encounter[]
+  appointments                Appointment[]
   id                          String                 @id @default(uuid()) @db.Char(36)
   organizationId              String                 @map("organization_id") @db.Char(36)
   membershipId                String                 @unique @map("membership_id") @db.Char(36)
@@ -342,10 +344,10 @@ model Practitioner {
 
 model Patient {
   allergyProfile CareAllergyProfile?
-  encounters Encounter[]
-  appointments Appointment[]
-  id             String @id @default(uuid()) @db.Char(36)
-  organizationId String @map("organization_id") @db.Char(36)
+  encounters     Encounter[]
+  appointments   Appointment[]
+  id             String              @id @default(uuid()) @db.Char(36)
+  organizationId String              @map("organization_id") @db.Char(36)
 
   medicalRecordNumber String @map("medical_record_number") @db.VarChar(40)
 
@@ -572,40 +574,41 @@ enum PatientStatus {
   DECEASED
 }
 
-
 model AppointmentNumberSequence {
-  organizationId String @id @map("organization_id") @db.Char(36)
-  nextValue Int @default(1) @map("next_value")
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  organizationId String       @id @map("organization_id") @db.Char(36)
+  nextValue      Int          @default(1) @map("next_value")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
   @@map("appointment_number_sequences")
 }
 
 model Appointment {
-  encounter Encounter?
-  id String @id @default(uuid()) @db.Char(36)
-  organizationId String @map("organization_id") @db.Char(36)
-  facilityId String @map("facility_id") @db.Char(36)
-  patientId String @map("patient_id") @db.Char(36)
-  practitionerId String @map("practitioner_id") @db.Char(36)
-  roomId String? @map("room_id") @db.Char(36)
-  number String @db.VarChar(40)
-  requestId String @map("request_id") @db.Char(36)
-  requestHash String @map("request_hash") @db.Char(64)
-  startsAt DateTime @map("starts_at") @db.DateTime(3)
-  endsAt DateTime @map("ends_at") @db.DateTime(3)
-  type AppointmentType @default(CONSULTATION)
-  status AppointmentStatus @default(SCHEDULED)
-  reason String? @db.VarChar(500)
-  checkedInAt DateTime? @map("checked_in_at") @db.DateTime(3)
-  version Int @default(1)
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  facility Facility @relation(fields: [facilityId], references: [id], onDelete: Restrict)
-  patient Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
-  practitioner Practitioner @relation(fields: [practitionerId], references: [id], onDelete: Restrict)
-  room Room? @relation(fields: [roomId], references: [id], onDelete: Restrict)
-  events AppointmentEvent[]
+  encounter      Encounter?
+  id             String             @id @default(uuid()) @db.Char(36)
+  organizationId String             @map("organization_id") @db.Char(36)
+  facilityId     String             @map("facility_id") @db.Char(36)
+  patientId      String             @map("patient_id") @db.Char(36)
+  practitionerId String             @map("practitioner_id") @db.Char(36)
+  roomId         String?            @map("room_id") @db.Char(36)
+  number         String             @db.VarChar(40)
+  requestId      String             @map("request_id") @db.Char(36)
+  requestHash    String             @map("request_hash") @db.Char(64)
+  startsAt       DateTime           @map("starts_at") @db.DateTime(3)
+  endsAt         DateTime           @map("ends_at") @db.DateTime(3)
+  type           AppointmentType    @default(CONSULTATION)
+  status         AppointmentStatus  @default(SCHEDULED)
+  reason         String?            @db.VarChar(500)
+  checkedInAt    DateTime?          @map("checked_in_at") @db.DateTime(3)
+  version        Int                @default(1)
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  facility       Facility           @relation(fields: [facilityId], references: [id], onDelete: Restrict)
+  patient        Patient            @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  practitioner   Practitioner       @relation(fields: [practitionerId], references: [id], onDelete: Restrict)
+  room           Room?              @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  events         AppointmentEvent[]
+
   @@unique([organizationId, number])
   @@unique([organizationId, requestId])
   @@index([organizationId, facilityId, startsAt])
@@ -617,15 +620,16 @@ model Appointment {
 }
 
 model AppointmentEvent {
-  id String @id @default(uuid()) @db.Char(36)
-  appointmentId String @map("appointment_id") @db.Char(36)
-  actorUserId String @map("actor_user_id") @db.Char(36)
-  actorName String @map("actor_name") @db.VarChar(201)
-  action String @db.VarChar(40)
-  snapshot Json
-  note String? @db.VarChar(500)
-  createdAt DateTime @default(now()) @map("created_at")
-  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+  id            String      @id @default(uuid()) @db.Char(36)
+  appointmentId String      @map("appointment_id") @db.Char(36)
+  actorUserId   String      @map("actor_user_id") @db.Char(36)
+  actorName     String      @map("actor_name") @db.VarChar(201)
+  action        String      @db.VarChar(40)
+  snapshot      Json
+  note          String?     @db.VarChar(500)
+  createdAt     DateTime    @default(now()) @map("created_at")
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+
   @@index([appointmentId, createdAt])
   @@map("appointment_events")
 }
@@ -648,40 +652,43 @@ enum AppointmentStatus {
 }
 
 model EncounterNumberSequence {
-  organizationId String @id @map("organization_id") @db.Char(36)
-  nextValue Int @default(1) @map("next_value")
-  organization Organization @relation(fields:[organizationId], references:[id], onDelete:Restrict)
+  organizationId String       @id @map("organization_id") @db.Char(36)
+  nextValue      Int          @default(1) @map("next_value")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
   @@map("encounter_number_sequences")
 }
+
 model Encounter {
-  careOrders CareOrder[]
+  careOrders       CareOrder[]
   clinicalDocument ClinicalDocument?
-  id String @id @default(uuid()) @db.Char(36)
-  organizationId String @map("organization_id") @db.Char(36)
-  patientId String @map("patient_id") @db.Char(36)
-  facilityId String @map("facility_id") @db.Char(36)
-  practitionerId String @map("practitioner_id") @db.Char(36)
-  departmentId String? @map("department_id") @db.Char(36)
-  appointmentId String? @unique @map("appointment_id") @db.Char(36)
-  number String @db.VarChar(40)
-  requestId String @map("request_id") @db.Char(36)
-  requestHash String @map("request_hash") @db.Char(64)
-  type EncounterType @default(OUTPATIENT)
-  status EncounterStatus @default(OPEN)
-  reason String @db.VarChar(500)
-  version Int @default(1)
-  startedAt DateTime? @map("started_at")
-  endedAt DateTime? @map("ended_at")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-  organization Organization @relation(fields:[organizationId], references:[id], onDelete:Restrict)
-  patient Patient @relation(fields:[patientId], references:[id], onDelete:Restrict)
-  facility Facility @relation(fields:[facilityId], references:[id], onDelete:Restrict)
-  practitioner Practitioner @relation(fields:[practitionerId], references:[id], onDelete:Restrict)
-  department Department? @relation(fields:[departmentId], references:[id], onDelete:Restrict)
-  appointment Appointment? @relation(fields:[appointmentId], references:[id], onDelete:Restrict)
-  participants EncounterParticipant[]
-  events EncounterEvent[]
+  id               String                 @id @default(uuid()) @db.Char(36)
+  organizationId   String                 @map("organization_id") @db.Char(36)
+  patientId        String                 @map("patient_id") @db.Char(36)
+  facilityId       String                 @map("facility_id") @db.Char(36)
+  practitionerId   String                 @map("practitioner_id") @db.Char(36)
+  departmentId     String?                @map("department_id") @db.Char(36)
+  appointmentId    String?                @unique @map("appointment_id") @db.Char(36)
+  number           String                 @db.VarChar(40)
+  requestId        String                 @map("request_id") @db.Char(36)
+  requestHash      String                 @map("request_hash") @db.Char(64)
+  type             EncounterType          @default(OUTPATIENT)
+  status           EncounterStatus        @default(OPEN)
+  reason           String                 @db.VarChar(500)
+  version          Int                    @default(1)
+  startedAt        DateTime?              @map("started_at")
+  endedAt          DateTime?              @map("ended_at")
+  createdAt        DateTime               @default(now()) @map("created_at")
+  updatedAt        DateTime               @updatedAt @map("updated_at")
+  organization     Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  patient          Patient                @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  facility         Facility               @relation(fields: [facilityId], references: [id], onDelete: Restrict)
+  practitioner     Practitioner           @relation(fields: [practitionerId], references: [id], onDelete: Restrict)
+  department       Department?            @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  appointment      Appointment?           @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+  participants     EncounterParticipant[]
+  events           EncounterEvent[]
+
   @@unique([organizationId, number])
   @@unique([organizationId, requestId])
   @@index([organizationId, facilityId, createdAt])
@@ -689,35 +696,41 @@ model Encounter {
   @@index([organizationId, status, createdAt])
   @@map("encounters")
 }
+
 model EncounterParticipant {
-  id String @id @default(uuid()) @db.Char(36)
-  encounterId String @map("encounter_id") @db.Char(36)
-  practitionerId String @map("practitioner_id") @db.Char(36)
-  createdAt DateTime @default(now()) @map("created_at")
-  encounter Encounter @relation(fields:[encounterId], references:[id], onDelete:Restrict)
-  practitioner Practitioner @relation(fields:[practitionerId], references:[id], onDelete:Restrict)
+  id             String       @id @default(uuid()) @db.Char(36)
+  encounterId    String       @map("encounter_id") @db.Char(36)
+  practitionerId String       @map("practitioner_id") @db.Char(36)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  encounter      Encounter    @relation(fields: [encounterId], references: [id], onDelete: Restrict)
+  practitioner   Practitioner @relation(fields: [practitionerId], references: [id], onDelete: Restrict)
+
   @@unique([encounterId, practitionerId])
   @@map("encounter_participants")
 }
+
 model EncounterEvent {
-  id String @id @default(uuid()) @db.Char(36)
-  encounterId String @map("encounter_id") @db.Char(36)
-  version Int
-  actorUserId String @map("actor_user_id") @db.Char(36)
-  actorName String @map("actor_name") @db.VarChar(201)
-  action String @db.VarChar(40)
-  snapshot Json
-  note String? @db.VarChar(500)
-  createdAt DateTime @default(now()) @map("created_at")
-  encounter Encounter @relation(fields:[encounterId], references:[id], onDelete:Restrict)
+  id          String    @id @default(uuid()) @db.Char(36)
+  encounterId String    @map("encounter_id") @db.Char(36)
+  version     Int
+  actorUserId String    @map("actor_user_id") @db.Char(36)
+  actorName   String    @map("actor_name") @db.VarChar(201)
+  action      String    @db.VarChar(40)
+  snapshot    Json
+  note        String?   @db.VarChar(500)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  encounter   Encounter @relation(fields: [encounterId], references: [id], onDelete: Restrict)
+
   @@unique([encounterId, version])
   @@map("encounter_events")
 }
+
 enum EncounterType {
   OUTPATIENT
   FOLLOW_UP
   PROCEDURE
 }
+
 enum EncounterStatus {
   OPEN
   IN_PROGRESS
@@ -727,38 +740,42 @@ enum EncounterStatus {
 
 // One SOAP document per encounter; every mutation appends an immutable revision.
 model ClinicalDocument {
-  id String @id @default(uuid()) @db.Char(36)
-  encounterId String @unique @map("encounter_id") @db.Char(36)
-  status ClinicalDocumentStatus @default(DRAFT)
-  version Int @default(1)
-  subjective String @db.Text
-  objective String @db.Text
-  assessment String @db.Text
-  plan String @db.Text
-  diagnoses Json
-  signedByUserId String? @map("signed_by_user_id") @db.Char(36)
-  signedByName String? @map("signed_by_name") @db.VarChar(201)
-  signedAt DateTime? @map("signed_at")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-  encounter Encounter @relation(fields:[encounterId], references:[id], onDelete:Restrict)
-  revisions ClinicalRevision[]
+  id             String                 @id @default(uuid()) @db.Char(36)
+  encounterId    String                 @unique @map("encounter_id") @db.Char(36)
+  status         ClinicalDocumentStatus @default(DRAFT)
+  version        Int                    @default(1)
+  subjective     String                 @db.Text
+  objective      String                 @db.Text
+  assessment     String                 @db.Text
+  plan           String                 @db.Text
+  diagnoses      Json
+  signedByUserId String?                @map("signed_by_user_id") @db.Char(36)
+  signedByName   String?                @map("signed_by_name") @db.VarChar(201)
+  signedAt       DateTime?              @map("signed_at")
+  createdAt      DateTime               @default(now()) @map("created_at")
+  updatedAt      DateTime               @updatedAt @map("updated_at")
+  encounter      Encounter              @relation(fields: [encounterId], references: [id], onDelete: Restrict)
+  revisions      ClinicalRevision[]
+
   @@map("clinical_documents")
 }
+
 model ClinicalRevision {
-  id String @id @default(uuid()) @db.Char(36)
-  documentId String @map("document_id") @db.Char(36)
-  version Int
-  action String @db.VarChar(30)
-  actorUserId String @map("actor_user_id") @db.Char(36)
-  actorName String @map("actor_name") @db.VarChar(201)
-  reason String? @db.VarChar(500)
-  snapshot Json
-  createdAt DateTime @default(now()) @map("created_at")
-  document ClinicalDocument @relation(fields:[documentId],references:[id],onDelete:Restrict)
-  @@unique([documentId,version])
+  id          String           @id @default(uuid()) @db.Char(36)
+  documentId  String           @map("document_id") @db.Char(36)
+  version     Int
+  action      String           @db.VarChar(30)
+  actorUserId String           @map("actor_user_id") @db.Char(36)
+  actorName   String           @map("actor_name") @db.VarChar(201)
+  reason      String?          @db.VarChar(500)
+  snapshot    Json
+  createdAt   DateTime         @default(now()) @map("created_at")
+  document    ClinicalDocument @relation(fields: [documentId], references: [id], onDelete: Restrict)
+
+  @@unique([documentId, version])
   @@map("clinical_revisions")
 }
+
 enum ClinicalDocumentStatus {
   DRAFT
   SIGNED
@@ -767,46 +784,52 @@ enum ClinicalDocumentStatus {
 }
 
 model AvailabilityCalendar {
-  id String @id @default(uuid()) @db.Char(36)
-  organizationId String @map("organization_id") @db.Char(36)
-  practitionerId String @map("practitioner_id") @db.Char(36)
-  facilityId String @map("facility_id") @db.Char(36)
-  version Int @default(0)
-  organization Organization @relation(fields:[organizationId], references:[id], onDelete:Restrict)
-  practitioner Practitioner @relation(fields:[practitionerId], references:[id], onDelete:Restrict)
-  facility Facility @relation(fields:[facilityId], references:[id], onDelete:Restrict)
-  entries AvailabilityEntry[]
-  events AvailabilityEvent[]
+  id             String              @id @default(uuid()) @db.Char(36)
+  organizationId String              @map("organization_id") @db.Char(36)
+  practitionerId String              @map("practitioner_id") @db.Char(36)
+  facilityId     String              @map("facility_id") @db.Char(36)
+  version        Int                 @default(0)
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  practitioner   Practitioner        @relation(fields: [practitionerId], references: [id], onDelete: Restrict)
+  facility       Facility            @relation(fields: [facilityId], references: [id], onDelete: Restrict)
+  entries        AvailabilityEntry[]
+  events         AvailabilityEvent[]
+
   @@unique([organizationId, practitionerId, facilityId])
   @@map("availability_calendars")
 }
+
 model AvailabilityEntry {
-  id String @id @default(uuid()) @db.Char(36)
-  calendarId String @map("calendar_id") @db.Char(36)
-  kind AvailabilityKind
-  startsAt DateTime @map("starts_at")
-  endsAt DateTime @map("ends_at")
-  note String @default("") @db.VarChar(200)
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-  deletedAt DateTime? @map("deleted_at")
-  calendar AvailabilityCalendar @relation(fields:[calendarId], references:[id], onDelete:Restrict)
+  id         String               @id @default(uuid()) @db.Char(36)
+  calendarId String               @map("calendar_id") @db.Char(36)
+  kind       AvailabilityKind
+  startsAt   DateTime             @map("starts_at")
+  endsAt     DateTime             @map("ends_at")
+  note       String               @default("") @db.VarChar(200)
+  createdAt  DateTime             @default(now()) @map("created_at")
+  updatedAt  DateTime             @updatedAt @map("updated_at")
+  deletedAt  DateTime?            @map("deleted_at")
+  calendar   AvailabilityCalendar @relation(fields: [calendarId], references: [id], onDelete: Restrict)
+
   @@index([calendarId, deletedAt, startsAt, endsAt])
   @@map("availability_entries")
 }
+
 model AvailabilityEvent {
-  id String @id @default(uuid()) @db.Char(36)
-  calendarId String @map("calendar_id") @db.Char(36)
-  version Int
-  actorUserId String @map("actor_user_id") @db.Char(36)
-  actorName String @map("actor_name") @db.VarChar(201)
-  action String @db.VarChar(20)
-  snapshot Json
-  createdAt DateTime @default(now()) @map("created_at")
-  calendar AvailabilityCalendar @relation(fields:[calendarId], references:[id], onDelete:Restrict)
+  id          String               @id @default(uuid()) @db.Char(36)
+  calendarId  String               @map("calendar_id") @db.Char(36)
+  version     Int
+  actorUserId String               @map("actor_user_id") @db.Char(36)
+  actorName   String               @map("actor_name") @db.VarChar(201)
+  action      String               @db.VarChar(20)
+  snapshot    Json
+  createdAt   DateTime             @default(now()) @map("created_at")
+  calendar    AvailabilityCalendar @relation(fields: [calendarId], references: [id], onDelete: Restrict)
+
   @@unique([calendarId, version])
   @@map("availability_events")
 }
+
 enum AvailabilityKind {
   AVAILABLE
   UNAVAILABLE
@@ -814,70 +837,213 @@ enum AvailabilityKind {
 
 // Encounter workspace: orders and report bytes are transactionally stored together.
 model CareOrder {
- id String @id @default(uuid()) @db.Char(36)
- encounterId String @map("encounter_id") @db.Char(36)
- encounter Encounter @relation(fields:[encounterId],references:[id],onDelete:Restrict)
- kind String @db.VarChar(20)
- status String @default("DRAFT") @db.VarChar(20)
- version Int @default(1)
- requestId String @unique @map("request_id") @db.Char(36)
- content Json
- createdAt DateTime @default(now()) @map("created_at")
- updatedAt DateTime @updatedAt @map("updated_at")
- reports CareReport[]
- events CareOrderEvent[]
- @@index([encounterId,createdAt])
- @@map("care_orders")
+  pharmacyFulfillment PharmacyFulfillment?
+  pharmacyMovements PharmacyMovement[]
+  id               String                @id @default(uuid()) @db.Char(36)
+  encounterId      String                @map("encounter_id") @db.Char(36)
+  encounter        Encounter             @relation(fields: [encounterId], references: [id], onDelete: Restrict)
+  kind             String                @db.VarChar(20)
+  status           String                @default("DRAFT") @db.VarChar(20)
+  version          Int                   @default(1)
+  requestId        String                @unique @map("request_id") @db.Char(36)
+  content          Json
+  createdAt        DateTime              @default(now()) @map("created_at")
+  updatedAt        DateTime              @updatedAt @map("updated_at")
+  reports          CareReport[]
+  structuredResult CareStructuredResult?
+  events           CareOrderEvent[]
+
+  @@index([encounterId, createdAt])
+  @@map("care_orders")
 }
+
 model CareOrderEvent {
- id String @id @default(uuid()) @db.Char(36)
- orderId String @map("order_id") @db.Char(36)
- order CareOrder @relation(fields:[orderId],references:[id],onDelete:Restrict)
- version Int
- action String @db.VarChar(40)
- actorUserId String @map("actor_user_id") @db.Char(36)
- actorName String @map("actor_name") @db.VarChar(201)
- snapshot Json
- createdAt DateTime @default(now()) @map("created_at")
- @@unique([orderId,version])
- @@map("care_order_events")
+  id          String    @id @default(uuid()) @db.Char(36)
+  orderId     String    @map("order_id") @db.Char(36)
+  order       CareOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  version     Int
+  action      String    @db.VarChar(40)
+  actorUserId String    @map("actor_user_id") @db.Char(36)
+  actorName   String    @map("actor_name") @db.VarChar(201)
+  snapshot    Json
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@unique([orderId, version])
+  @@map("care_order_events")
 }
+
 model CareReport {
- id String @id @default(uuid()) @db.Char(36)
- orderId String @map("order_id") @db.Char(36)
- order CareOrder @relation(fields:[orderId],references:[id],onDelete:Restrict)
- requestId String @unique @map("request_id") @db.Char(36)
- name String @db.VarChar(180)
- mime String @db.VarChar(40)
- bytes Bytes @db.MediumBlob
- sha256 String @db.Char(64)
- size Int
- status String @default("AVAILABLE") @db.VarChar(20)
- uploadedBy String @map("uploaded_by") @db.VarChar(201)
- createdAt DateTime @default(now()) @map("created_at")
- @@index([orderId,createdAt])
- @@map("care_reports")
+  id         String    @id @default(uuid()) @db.Char(36)
+  orderId    String    @map("order_id") @db.Char(36)
+  order      CareOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  requestId  String    @unique @map("request_id") @db.Char(36)
+  name       String    @db.VarChar(180)
+  mime       String    @db.VarChar(40)
+  bytes      Bytes     @db.MediumBlob
+  sha256     String    @db.Char(64)
+  size       Int
+  status     String    @default("AVAILABLE") @db.VarChar(20)
+  uploadedBy String    @map("uploaded_by") @db.VarChar(201)
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  @@index([orderId, createdAt])
+  @@map("care_reports")
 }
+
 model CareAllergyProfile {
- id String @id @default(uuid()) @db.Char(36)
- patientId String @unique @map("patient_id") @db.Char(36)
- patient Patient @relation(fields:[patientId],references:[id],onDelete:Restrict)
- status String @default("UNKNOWN") @db.VarChar(20)
- entries Json
- version Int @default(1)
- updatedAt DateTime @updatedAt @map("updated_at")
- events CareAllergyEvent[]
- @@map("care_allergy_profiles")
+  id        String             @id @default(uuid()) @db.Char(36)
+  patientId String             @unique @map("patient_id") @db.Char(36)
+  patient   Patient            @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  status    String             @default("UNKNOWN") @db.VarChar(20)
+  entries   Json
+  version   Int                @default(1)
+  updatedAt DateTime           @updatedAt @map("updated_at")
+  events    CareAllergyEvent[]
+
+  @@map("care_allergy_profiles")
 }
+
 model CareAllergyEvent {
- id String @id @default(uuid()) @db.Char(36)
- profileId String @map("profile_id") @db.Char(36)
- profile CareAllergyProfile @relation(fields:[profileId],references:[id],onDelete:Restrict)
- version Int
- actorUserId String @map("actor_user_id") @db.Char(36)
- actorName String @map("actor_name") @db.VarChar(201)
- snapshot Json
- createdAt DateTime @default(now()) @map("created_at")
- @@unique([profileId,version])
- @@map("care_allergy_events")
+  id          String             @id @default(uuid()) @db.Char(36)
+  profileId   String             @map("profile_id") @db.Char(36)
+  profile     CareAllergyProfile @relation(fields: [profileId], references: [id], onDelete: Restrict)
+  version     Int
+  actorUserId String             @map("actor_user_id") @db.Char(36)
+  actorName   String             @map("actor_name") @db.VarChar(201)
+  snapshot    Json
+  createdAt   DateTime           @default(now()) @map("created_at")
+
+  @@unique([profileId, version])
+  @@map("care_allergy_events")
+}
+
+// Sprint: one current structured diagnostic result per investigation.
+// Historical snapshots are append-only in CareResultEvent.
+model CareStructuredResult {
+  id             String            @id @default(uuid()) @db.Char(36)
+  orderId        String            @unique @map("order_id") @db.Char(36)
+  order          CareOrder         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  version        Int               @default(1)
+  status         String            @default("DRAFT") @db.VarChar(20)
+  measurements   Json
+  interpretation String            @db.Text
+  reviewNote     String            @map("review_note") @db.Text
+  enteredById    String            @map("entered_by_id") @db.Char(36)
+  finalizedById  String?           @map("finalized_by_id") @db.Char(36)
+  reviewedById   String?           @map("reviewed_by_id") @db.Char(36)
+  finalizedAt    DateTime?         @map("finalized_at")
+  reviewedAt     DateTime?         @map("reviewed_at")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+  events         CareResultEvent[]
+
+  @@map("care_structured_results")
+}
+
+model CareResultEvent {
+  id          String               @id @default(uuid()) @db.Char(36)
+  resultId    String               @map("result_id") @db.Char(36)
+  result      CareStructuredResult @relation(fields: [resultId], references: [id], onDelete: Restrict)
+  version     Int
+  action      String               @db.VarChar(30)
+  actorUserId String               @map("actor_user_id") @db.Char(36)
+  actorName   String               @map("actor_name") @db.VarChar(201)
+  snapshot    Json
+  createdAt   DateTime             @default(now()) @map("created_at")
+
+  @@unique([resultId, version])
+  @@map("care_result_events")
+}
+
+
+// Pharmacy: quantities in thousandths of the declared dispensing unit.
+model PharmacyProduct {
+  id String @id @default(uuid()) @db.Char(36)
+  organizationId String @db.Char(36)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  sku String @db.VarChar(80)
+  name String @db.VarChar(200)
+  genericName String @db.VarChar(200)
+  brandName String @db.VarChar(200)
+  manufacturer String @default("") @db.VarChar(150)
+  barcode String @default("") @db.VarChar(100)
+  strength String @db.VarChar(100)
+  form String @db.VarChar(100)
+  unit String @db.VarChar(60)
+  type String @db.VarChar(30)
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  createdBy String @db.Char(36)
+  inventories PharmacyInventory[]
+  fulfillments PharmacyFulfillment[]
+  @@unique([organizationId, sku])
+  @@index([organizationId, name])
+  @@map("pharmacy_products")
+}
+model PharmacyInventory {
+  id String @id @default(uuid()) @db.Char(36)
+  facilityId String @db.Char(36)
+  facility Facility @relation(fields: [facilityId], references: [id], onDelete: Restrict)
+  productId String @db.Char(36)
+  product PharmacyProduct @relation(fields: [productId], references: [id], onDelete: Restrict)
+  reorderMilli Int @default(0)
+  batches PharmacyBatch[]
+  @@unique([facilityId, productId])
+  @@map("pharmacy_inventory")
+}
+model PharmacyBatch {
+  id String @id @default(uuid()) @db.Char(36)
+  inventoryId String @db.Char(36)
+  inventory PharmacyInventory @relation(fields: [inventoryId], references: [id], onDelete: Restrict)
+  lot String @db.VarChar(100)
+  expiry DateTime? @db.Date
+  remainingMilli Int
+  status String @default("AVAILABLE") @db.VarChar(20)
+  supplier String @db.VarChar(200)
+  createdAt DateTime @default(now())
+  movements PharmacyMovement[]
+  @@index([inventoryId, status, expiry])
+  @@map("pharmacy_batches")
+}
+model PharmacyMovement {
+  id String @id @default(uuid()) @db.Char(36)
+  batchId String @db.Char(36)
+  batch PharmacyBatch @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  orderId String? @db.Char(36)
+  order CareOrder? @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  type String @db.VarChar(30)
+  deltaMilli Int
+  beforeMilli Int
+  afterMilli Int
+  reason String @db.VarChar(500)
+  actorId String @db.Char(36)
+  createdAt DateTime @default(now())
+  @@index([batchId, createdAt])
+  @@index([orderId])
+  @@map("pharmacy_movements")
+}
+model PharmacyFulfillment {
+  orderId String @id @db.Char(36)
+  order CareOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  productId String? @db.Char(36)
+  product PharmacyProduct? @relation(fields: [productId], references: [id], onDelete: Restrict)
+  issuedMilli Int @default(0)
+  status String @default("PENDING") @db.VarChar(40)
+  reason String @default("") @db.VarChar(500)
+  updatedAt DateTime @updatedAt
+  actorId String @db.Char(36)
+  @@map("pharmacy_fulfillments")
+}
+model PharmacyOperation {
+  id String @id @db.Char(36)
+  organizationId String @db.Char(36)
+  facilityId String @db.Char(36)
+  actorId String @db.Char(36)
+  action String @db.VarChar(30)
+  fingerprint String @db.Char(64)
+  result Json
+  input Json
+  createdAt DateTime @default(now())
+  @@index([organizationId, facilityId, createdAt])
+  @@map("pharmacy_operations")
 }

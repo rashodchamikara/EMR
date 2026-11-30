@@ -27,6 +27,7 @@ export class VersionDto {
   expectedVersion!: number;
 }
 export class MedicationDto {
+  @IsOptional() @IsUUID() pharmacyProductId?: string;
   @Transform(trim) @IsString() @MinLength(1) @MaxLength(200) name!: string;
   @Transform(trim) @IsString() @MaxLength(100) strength!: string;
   @Transform(trim) @IsString() @MaxLength(100) form!: string;

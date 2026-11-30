@@ -5,6 +5,9 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { availability, catalogue, matchProduct, stockSummary } from "../pharmacy/pharmacy-stock";
+import { localDay } from "../pharmacy/pharmacy-rules";
+import type { AvailabilityDto } from "../pharmacy/pharmacy.dto";
 import { createHash } from "node:crypto";
 import { Prisma } from "../../generated/prisma/client";
 import { EncountersRepository } from "../encounters/encounters.repository";
@@ -37,6 +40,7 @@ const reportSelect = {
   sha256: true,
 } as const;
 const orderInclude = {
+  pharmacyFulfillment: true,
   reports: { select: reportSelect, orderBy: { createdAt: "desc" as const } },
   events: { orderBy: { version: "desc" as const } },
 };
@@ -138,6 +142,18 @@ export class CareService {
   async scopeForAi(org: string, id: string, actor: AuthenticatedUser) {
     return this.scope(this.repo.db, org, id, actor, "write");
   }
+  async pharmacyAvailability(org:string,id:string,dto:AvailabilityDto,actor:AuthenticatedUser){
+    const e=await this.scope(this.repo.db,org,id,actor,'write');
+    const facility=await this.repo.db.facility.findFirstOrThrow({where:{id:e.facilityId,organizationId:org,status:'ACTIVE'}});
+    return availability(this.repo.db,org,facility,{...dto});
+  }
+  async pharmacyCatalogue(org:string,id:string,q:string,actor:AuthenticatedUser){
+    const e=await this.scope(this.repo.db,org,id,actor,'write');
+    const facility=await this.repo.db.facility.findFirstOrThrow({where:{id:e.facilityId,organizationId:org,status:'ACTIVE'}});
+    const products=await catalogue(this.repo.db,org,facility.id,q);
+    const day=localDay(facility.timezone);
+    return products.map(p=>({id:p.id,name:p.name,strength:p.strength,form:p.form,unit:p.unit,sku:p.sku,type:p.type,stock:{...stockSummary(p.inventories[0]?.batches??[],p.inventories[0]?.reorderMilli??0,day),productId:p.id}}));
+  }
   async list(org: string, id: string, actor: AuthenticatedUser) {
     await this.scope(this.repo.db, org, id, actor);
     return this.repo.db.careOrder.findMany({
@@ -193,6 +209,7 @@ export class CareService {
     const data = content(dto);
     return this.repo.transaction(org, async (tx) => {
       await this.scope(tx, org, id, actor, "write");
+      if (dto.kind === 'MEDICATION' && dto.medication?.pharmacyProductId && !await matchProduct(tx, org, data as Record<string,unknown>)) throw new BadRequestException('Selected pharmacy product no longer matches medicine name, strength, form or unit. Clear selection or choose again.');
       if (!orderId) {
         const prior = await tx.careOrder.findUnique({
           where: { requestId: dto.requestId },
@@ -259,6 +276,8 @@ export class CareService {
           dto.reviewed,
         );
       } else {
+        const fulfillment=await tx.pharmacyFulfillment.findUnique({where:{orderId:row.id}});
+        if(fulfillment?.status==='DISPENSED')throw new ConflictException('Already fully dispensed. Do not cancel the original record; use a documented clinical correction and pharmacy reconciliation.');
         if (row.status === "CANCELLED")
           throw new ConflictException("Already cancelled.");
         if (dto.reason.trim().length < 5)
@@ -423,7 +442,7 @@ export class CareService {
             },
             clinicalDocument: true,
             careOrders: {
-              include: { reports: { select: reportSelect } },
+              include: { reports: { select: reportSelect }, pharmacyFulfillment:true },
               orderBy: { createdAt: "asc" },
             },
           },

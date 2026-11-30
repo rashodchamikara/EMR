@@ -1,3 +1,6 @@
+import { PharmacyAvailability, PharmacyCataloguePicker } from "./PharmacyAvailability";
+import "./pharmacy.css";
+import { StructuredResults } from "./StructuredResults";
 import { useEffect, useState } from "react";
 import { apiJson } from "../api/api-client";
 import {
@@ -65,7 +68,7 @@ export function CareOrders({
   async function action(row: Order, action: "ISSUE" | "CANCEL") {
     const reason =
       action === "CANCEL"
-        ? window.prompt("Reason for cancellation (at least 5 characters):")
+        ? window.prompt("Cancel this order (remaining quantity only; previously dispensed stock is not restored). Reason (at least 5 characters):")
         : "";
     if (reason === null) return;
     setBusy(true);
@@ -197,7 +200,7 @@ export function CareOrders({
                         </button>
                       </>
                     )}
-                    {canWrite && row.status !== "CANCELLED" && !editor && (
+                    {canWrite && row.status !== "CANCELLED" && row.pharmacyFulfillment?.status !== "DISPENSED" && !editor && (
                       <button
                         disabled={busy}
                         onClick={() => void action(row, "CANCEL")}
@@ -214,6 +217,16 @@ export function CareOrders({
                         setBusy={setBusy}
                         onUpdate={adopt}
                         onError={setError}
+                      />
+                    )}
+                    {row.kind !== "MEDICATION" && (
+                      <StructuredResults
+                        key={row.id}
+                        base={base}
+                        orderId={row.id}
+                        orderStatus={row.status}
+                        canEnter={canUpload}
+                        canReview={canWrite}
                       />
                     )}
                     <details>
@@ -256,6 +269,7 @@ export function CareOrders({
         <section className="care-review" aria-label="Review order">
           <h4>Review before issuing</h4>
           <OrderSummary row={review} />
+          {review.kind === "MEDICATION" && <PharmacyAvailability base={base} med={review.content as Medication}/>}
           <label>
             <input
               type="checkbox"
@@ -297,6 +311,7 @@ export function OrderSummary({ row }: { row: Order }) {
           Dispense: {m.quantity ?? "—"} {m.quantityUnit}
         </p>
         <p className="care-text">{m.instructions}</p>
+        {row.status !== "DRAFT" && <p className="ph-availability"><strong>Pharmacy:</strong> {row.pharmacyFulfillment?.status?.replaceAll('_',' ')??(row.status==='CANCELLED'?'CANCELLED':'PENDING')} · Issued {((row.pharmacyFulfillment?.issuedMilli??0)/1000)} of {m.quantity??'—'} {m.quantityUnit}{row.pharmacyFulfillment?.reason&&` · ${row.pharmacyFulfillment.reason}`}{row.status==='CANCELLED'&&' · Order cancelled; historical dispensing retained.'}</p>}
       </div>
     );
   }
@@ -515,10 +530,12 @@ export function OrderEditor({
                 maxLength={200}
                 value={med.name}
                 onChange={(e) =>
-                  setMed((v) => ({ ...v, name: e.target.value }))
+                  setMed((v) => ({ ...v, name: e.target.value, pharmacyProductId:undefined }))
                 }
               />
             </label>
+            <PharmacyCataloguePicker base={base} query={med.name} selectedId={med.pharmacyProductId} onSelect={p=>setMed(v=>({...v,pharmacyProductId:p.id,name:p.name,strength:p.strength,form:p.form,quantityUnit:p.unit}))}/>
+            {med.pharmacyProductId&&<p>Exact catalogue product linked. <button type="button" onClick={()=>setMed(v=>({...v,pharmacyProductId:undefined}))}>Clear catalogue link</button></p>}
             {ai && (
               <MedicationLookup
                 base={base}
@@ -526,6 +543,7 @@ export function OrderEditor({
                 onSelect={(s) =>
                   setMed((v) => ({
                     ...v,
+                    pharmacyProductId:undefined,
                     name: s.name,
                     strength: s.strength,
                     form: s.form,
@@ -561,7 +579,7 @@ export function OrderEditor({
                     maxLength={k === "quantityUnit" ? 60 : 100}
                     value={med[k]}
                     onChange={(e) =>
-                      setMed((v) => ({ ...v, [k]: e.target.value }))
+                      setMed((v) => ({ ...v, [k]: e.target.value, ...(["strength","form","quantityUnit"].includes(k)?{pharmacyProductId:undefined}:{}) }))
                     }
                   />
                 </label>
@@ -586,6 +604,8 @@ export function OrderEditor({
                 />
               </label>
             </div>
+            <PharmacyAvailability base={base} med={med}/>
+            <p className="ph-availability">For medical supplies or devices, record the required specification and use instructions. Enter N/A only for truly non-applicable dosing fields; do not invent dosing information.</p>
             <details>
               <summary>
                 Quantity calculator (fixed countable units only)

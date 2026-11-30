@@ -1,3 +1,4 @@
+import { PharmacyModule } from "./modules/pharmacy/pharmacy.module";
 import { CareModule } from "./modules/care/care.module";
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
@@ -44,6 +45,7 @@ import { ClinicalModule } from "./modules/clinical/clinical.module";
     EncountersModule,
     ClinicalModule,
     CareModule,
+    PharmacyModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

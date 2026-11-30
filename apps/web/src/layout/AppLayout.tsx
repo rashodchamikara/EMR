@@ -27,8 +27,10 @@ export function AppLayout() {
 
         <nav className="sidebar-nav">
           <NavLink to="/">Dashboard</NavLink>
+          {permissions.includes('pharmacy.manage') && auth.user?.roles.some(r=>r==='PHARMACIST'||r==='SYSTEM_ADMIN') && <NavLink to="/pharmacy">Pharmacy</NavLink>}
           {permissions.includes('availability.read') && <NavLink to="/administration/availability">Practitioner availability</NavLink>}
           {permissions.includes('encounters.read') && <NavLink to="/encounters">Encounters</NavLink>}
+          {permissions.includes('encounters.read') && permissions.includes('care.read') && <NavLink to="/investigations">Lab & radiology</NavLink>}
           {permissions.includes('appointments.read') && <NavLink to="/appointments">Appointments</NavLink>}
           {permissions.includes('patients.read') && <NavLink to="/patients">Patients</NavLink>}
 

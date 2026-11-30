@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "module": "commonjs", "target": "ES2022", "moduleResolution": "node",
+    "experimentalDecorators": true, "emitDecoratorMetadata": true,
+    "esModuleInterop": true, "strict": true, "skipLibCheck": true,
+    "rootDir": "..", "outDir": "../.pharmacy-test", "noEmit": false
+  },
+  "files": ["../src/modules/pharmacy/pharmacy.controller.ts"]
+}

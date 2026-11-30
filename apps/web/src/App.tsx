@@ -1,3 +1,5 @@
+import { PharmacyPage } from "./pages/PharmacyPage";
+import { InvestigationsPage } from './pages/InvestigationsPage';
 import { AvailabilityPage } from './pages/AvailabilityPage';
 import {
   BrowserRouter,
@@ -32,7 +34,9 @@ function App() {
 
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
+              <Route path="pharmacy" element={<PharmacyPage />} />
               <Route path="encounters" element={<EncountersPage />} />
+              <Route path="investigations" element={<InvestigationsPage />} />
               <Route path="administration/availability" element={<AvailabilityPage />} />
               <Route path="appointments" element={<AppointmentsPage />} />
               <Route path="patients" element={<PatientsPage />} />

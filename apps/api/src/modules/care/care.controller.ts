@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -20,6 +21,7 @@ import { CurrentUser } from "../auth/decorators/current-user.decorator";
 import type { AuthenticatedUser } from "../auth/auth.types";
 import { RequirePermissions } from "../auth/decorators/require-permissions.decorator";
 import { OrganizationContextGuard } from "../auth/guards/organization-context.guard";
+import { AvailabilityDto } from "../pharmacy/pharmacy.dto";
 import { CareService } from "./care.service";
 import { CareAiService } from "./care-ai.service";
 import {
@@ -43,6 +45,14 @@ export class CareController {
     private readonly care: CareService,
     private readonly ai: CareAiService,
   ) {}
+  @Post('pharmacy-availability')
+  @RequirePermissions('encounters.read','care.read','care.write')
+  @Header('Cache-Control','no-store')
+  stock(@Param('organizationId',ParseUUIDPipe) org:string,@Param('encounterId',ParseUUIDPipe) id:string,@Body() dto:AvailabilityDto,@CurrentUser() actor:AuthenticatedUser){return this.care.pharmacyAvailability(org,id,dto,actor);}
+  @Get('pharmacy-catalogue')
+  @RequirePermissions('encounters.read','care.read','care.write')
+  @Header('Cache-Control','no-store')
+  catalogue(@Param('organizationId',ParseUUIDPipe) org:string,@Param('encounterId',ParseUUIDPipe) id:string,@Query('q') q:string,@CurrentUser() actor:AuthenticatedUser){if(typeof q!=='string'||q.trim().length<2||q.length>200)throw new BadRequestException('Enter 2–200 search characters.');return this.care.pharmacyCatalogue(org,id,q.trim(),actor);}
   @Get("orders")
   @RequirePermissions("encounters.read", "care.read", "care.read")
   @Header("Cache-Control", "no-store")

@@ -22,6 +22,20 @@ export class ClinicalService {
     return tx.clinicalDocument.findUniqueOrThrow({where:{id:row.id},include:full});
   }
   private async signer(tx:Prisma.TransactionClient,org:string,encounter:Awaited<ReturnType<ClinicalService['encounter']>>,actor:AuthenticatedUser){
+    // Explicit test-only override. Never impersonate a practitioner or enable in production.
+    const allowAdminTestSigning =
+      process.env.NODE_ENV !== 'production' &&
+      process.env.CLINICAL_ALLOW_ADMIN_TEST_SIGNING === 'true' &&
+      actor.roles.includes('SYSTEM_ADMIN') &&
+      actor.organizationId === org &&
+      actor.permissions.includes('clinical.sign');
+    if (allowAdminTestSigning) {
+      return {
+        signedByUserId: actor.userId,
+        signedByName: `${actor.firstName} ${actor.lastName}`.slice(0,201),
+        signedAt: new Date(),
+      };
+    }
     const ids=[encounter.practitionerId,...encounter.participants.map(p=>p.practitionerId)];
     const clinician=await tx.practitioner.findFirst({where:{id:{in:ids},organizationId:org,status:'ACTIVE',membership:{organizationId:org,userId:actor.userId,status:'ACTIVE',user:{status:'ACTIVE'},facilityAssignments:{some:{organizationId:org,facilityId:encounter.facilityId,status:'ACTIVE',endedAt:null}}}},select:{id:true}});
     if(!clinician)throw new ForbiddenException('Signing requires your own active practitioner profile on this encounter care team and an active assignment to its facility.');

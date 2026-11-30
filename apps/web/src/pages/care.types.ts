@@ -1,4 +1,5 @@
 export type Medication = {
+  pharmacyProductId?: string;
   name: string;
   strength: string;
   form: string;
@@ -25,7 +26,9 @@ export type ReportFile = {
   uploadedBy: string;
   createdAt: string;
 };
+export type PharmacyFulfillment = {orderId:string;issuedMilli:number;status:string;reason:string;updatedAt:string;actorId:string;productId?:string|null};
 export type Order = {
+  pharmacyFulfillment?: PharmacyFulfillment|null;
   id: string;
   kind: string;
   status: string;

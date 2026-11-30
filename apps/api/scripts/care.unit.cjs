@@ -78,6 +78,7 @@ function fixture() {
         }
       : null;
   const tx = {
+    pharmacyFulfillment: { findUnique: async () => null },
     encounter: {
       findFirst: async ({ where }) =>
         where.organizationId === "org" && where.id === "visit"

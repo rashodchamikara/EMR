@@ -12,8 +12,10 @@ export function MedicationLookup({
   base,
   query,
   onSelect,
+  endpoint = "medication-suggestions",
 }: {
   base: string;
+  endpoint?: string;
   query: string;
   onSelect: (s: Suggestion) => void;
 }) {
@@ -29,7 +31,7 @@ export function MedicationLookup({
     if (!enabled || query.trim().length < 3) return () => c.abort();
     const timer = setTimeout(() => {
       setBusy(true);
-      apiJson<{ items: Suggestion[] }>(`${base}/medication-suggestions`, {
+      apiJson<{ items: Suggestion[] }>(`${base}/${endpoint}`, {
         method: "POST",
         body: JSON.stringify({ query: query.trim() }),
         signal: c.signal,
@@ -48,7 +50,7 @@ export function MedicationLookup({
       clearTimeout(timer);
       c.abort();
     };
-  }, [base, query, enabled]);
+  }, [base, query, enabled, endpoint]);
   return (
     <div className="care-lookup">
       <label>

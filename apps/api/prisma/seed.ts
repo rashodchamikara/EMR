@@ -45,6 +45,7 @@ const prisma = new PrismaClient({
  * @RequirePermissions().
  */
 const permissions = [
+  {code:"pharmacy.manage",name:"Manage pharmacy",description:"Manage pharmacy inventory and fulfillment within assigned facilities."},
   // ---------------------------------------------------------
   // Organizations
   // ---------------------------------------------------------
@@ -575,6 +576,9 @@ async function main(): Promise<void> {
   console.log('Roles seeded.');
 
   await assignSystemAdminPermissions();
+  const pharmacyRole=await prisma.role.findUniqueOrThrow({where:{code:'PHARMACIST'}});
+  const pharmacyPermission=await prisma.permission.findUniqueOrThrow({where:{code:'pharmacy.manage'}});
+  await prisma.rolePermission.upsert({where:{roleId_permissionId:{roleId:pharmacyRole.id,permissionId:pharmacyPermission.id}},create:{roleId:pharmacyRole.id,permissionId:pharmacyPermission.id},update:{}});
 
   console.log(
     'System administrator permissions assigned.',
